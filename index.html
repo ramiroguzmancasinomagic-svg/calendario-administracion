@@ -350,12 +350,12 @@
       imgEl.onerror = () => {
         idx += 1;
         if (idx < extensions.length) {
-          imgEl.src = `imagenes/(DIA ${day})${extensions[idx]}`;
+          imgEl.src = `/(DIA ${day})${extensions[idx]}`;
           return;
         }
         if (onFailAll) onFailAll();
       };
-      imgEl.src = `imagenes/(DIA ${day})${extensions[0]}`;
+      imgEl.src = `/(DIA ${day})${extensions[0]}`;
     }
 
     modalImg.addEventListener("load", () => {
@@ -399,7 +399,7 @@
           loadWithFallback(modalImg, day, () => {
             modalImg.style.display = "none";
             imgError.style.display = "block";
-            imgError.textContent = `No se encontró la imagen para (DIA ${day}) en la carpeta imagenes/ (.jpg, .jpeg, .png o .webp).`;
+            imgError.textContent = `No se encontró la imagen para (DIA ${day}) en la carpeta / (.jpg, .jpeg, .png o .webp).`;
           });
           modal.showModal();
           render(day);

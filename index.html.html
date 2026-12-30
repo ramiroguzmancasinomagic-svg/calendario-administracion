@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALENDARIO DE ADMINISTRACION</title>
+  <style>
+    :root {
+      --bg: #0b1324;
+      --card: #162238;
+      --open: #14532d;
+      --accent: #f59e0b;
+      --red: #dc2626;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1f3b64, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 2rem 2.5rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Nieve suave */
+    #snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Guirnalda de luces */
+    .lights {
+      position: relative;
+      z-index: 2;
+      max-width: 1040px;
+      margin: 0 auto 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      padding: 0.6rem 0.5rem 0;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+    }
+    .bulb {
+      width: 11px;
+      height: 16px;
+      border-radius: 50% 50% 45% 45%;
+      transform: translateY(14px);
+      animation: blink 1.8s infinite alternate ease-in-out;
+    }
+    .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #22c55e; box-shadow: 0 0 10px #22c55e; animation-delay: 0.8s; }
+    .bulb:nth-child(4n)   { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation-delay: 1.2s; }
+    @keyframes blink {
+      0%   { opacity: 0.45; filter: brightness(0.8); }
+      100% { opacity: 1;    filter: brightness(1.35); }
+    }
+
+    /* Portada navideña */
+    .hero {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0.5rem auto 1.5rem;
+      padding: 1.25rem 1.5rem;
+      border-radius: 18px;
+      background: linear-gradient(120deg, rgba(153, 27, 27, 0.45), rgba(20, 83, 45, 0.45));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .tree-badge {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      animation: floatTree 3.2s ease-in-out infinite;
+    }
+    @keyframes floatTree {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50%      { transform: translateY(-5px) rotate(1.5deg); }
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: 0.04em;
+    }
+    .title-group p {
+      margin: 0.3rem 0 0;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+    }
+    .humor-banner {
+      margin-top: 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(11, 18, 32, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      animation: pillPulse 2.8s ease-in-out infinite;
+    }
+    @keyframes pillPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.25); }
+      50%      { box-shadow: 0 0 14px 2px rgba(251, 191, 36, 0.32); }
+    }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 0.65rem 1.05rem;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+    .grid {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 0.95rem;
+    }
+    .door {
+      position: relative;
+      aspect-ratio: 1;
+      padding: 0.65rem;
+      overflow: hidden;
+      background: linear-gradient(155deg, #1d2f4d, var(--card));
+      border: 2px solid rgba(245, 158, 11, 0.5);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.25s ease, box-shadow 0.2s ease, border-color 0.25s ease;
+    }
+    .door::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px dashed rgba(253, 230, 138, 0.25);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    .door:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 10px 22px rgba(245, 158, 11, 0.22);
+    }
+    .door.opened {
+      background: linear-gradient(155deg, #166534, var(--open));
+      border-color: #4ade80;
+    }
+    .door.opened::before {
+      border-color: rgba(134, 239, 172, 0.35);
+    }
+    .door.pop {
+      animation: popDoor 0.35s ease;
+    }
+    @keyframes popDoor {
+      0%   { transform: scale(0.92) rotate(-2deg); }
+      60%  { transform: scale(1.06) rotate(1.5deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .door-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+    }
+    .door-day {
+      font-size: 1.35rem;
+      font-weight: 900;
+      line-height: 1;
+      background: rgba(11, 18, 32, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 8px;
+      padding: 0.2rem 0.48rem;
+    }
+    .door-meta {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fde68a;
+      background: rgba(11, 18, 32, 0.72);
+      border-radius: 6px;
+      padding: 0.18rem 0.4rem;
+    }
+    .door.opened .door-meta {
+      color: #86efac;
+    }
+    .door-icon-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      padding-top: 0.25rem;
+    }
+    .door-icon-img {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 3px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+      transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rot, 0deg));
+      transition: transform 0.2s ease;
+    }
+    .door:hover .door-icon-img {
+      transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(0deg) scale(1.08);
+    }
+    .door.opened .door-icon-img {
+      opacity: 0.72;
+    }
+
+    dialog {
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 16px;
+      padding: 1.25rem;
+      max-width: 640px;
+      width: 92%;
+      background: #0b1220;
+      color: var(--text);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      text-align: center;
+    }
+    dialog[open] {
+      animation: modalIn 0.24s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.8); backdrop-filter: blur(2px); }
+    .modal-img {
+      max-width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 12px;
+      margin: 0.75rem auto 1rem;
+      display: block;
+      border: 2px solid rgba(245, 158, 11, 0.35);
+    }
+    .img-error {
+      color: #fca5a5;
+      font-size: 0.9rem;
+      margin: 1rem 0;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <div class="lights" aria-hidden="true">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  </div>
+
+  <header class="hero">
+    <div class="hero-left">
+      <svg class="tree-badge" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <polygon points="32,4 36,14 47,14 38,21 41,31 32,25 23,31 26,21 17,14 28,14" fill="#fbbf24"/>
+        <polygon points="32,22 14,44 50,44" fill="#16a34a"/>
+        <polygon points="32,32 10,55 54,55" fill="#15803d"/>
+        <rect x="27" y="55" width="10" height="7" rx="2" fill="#92400e"/>
+        <circle cx="26" cy="43" r="2.5" fill="#ef4444"/>
+        <circle cx="39" cy="46" r="2.5" fill="#38bdf8"/>
+        <circle cx="32" cy="36" r="2.5" fill="#fde047"/>
+      </svg>
+      <div class="title-group">
+        <h1>CALENDARIO DE ADMINISTRACION</h1>
+        <p>Diciembre 2025 · 31 días · Apertura libre</p>
+        <div class="humor-banner">⚠️ HECHO CON HUMOR · NO VALE ENOJARSE — ¡EL QUE SE ENOJA HAY POOPERAZO!</div>
+      </div>
+    </div>
+    <button id="resetBtn" type="button">Reiniciar casillas</button>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <dialog id="modal">
+    <h2 id="modalTitle" style="margin: 0 0 0.5rem;"></h2>
+    <img id="modalImg" class="modal-img" alt="Imagen del día" />
+    <p id="imgError" class="img-error"></p>
+    <button id="closeBtn" type="button">Cerrar</button>
+  </dialog>
+
+  <script>
+    const diasSemana = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+    const extensions = [".jpg", ".jpeg", ".png", ".webp"];
+    const STORAGE_KEY = "calendario_administracion_dic_2025";
+    const opened = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+    const tapaIcons = [
+      "iconos/WhatsApp Image 2026-12-30 at 16.02.30.jpeg",
+      "iconos/WhatsApp Image 2026-12-30 at 16.02.44.jpeg",
+      "iconos/WhatsApp Image 2026-12-30 at 16.02.53.jpeg",
+      "iconos/WhatsApp Image 2026-12-30 at 16.03.01.jpeg"
+    ];
+
+    // Variaciones suaves de rotación y desplazamiento para cada casilla
+    const placements = [
+      { dx: "-6px", dy: "2px",  rot: "-8deg" },
+      { dx: "7px",  dy: "-2px", rot: "9deg"  },
+      { dx: "-4px", dy: "5px",  rot: "6deg"  },
+      { dx: "5px",  dy: "3px",  rot: "-10deg"},
+      { dx: "0px",  dy: "-3px", rot: "5deg"  },
+      { dx: "-8px", dy: "0px",  rot: "-6deg" }
+    ];
+
+    const grid = document.getElementById("grid");
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalImg = document.getElementById("modalImg");
+    const imgError = document.getElementById("imgError");
+
+    function loadWithFallback(imgEl, day, onFailAll) {
+      let idx = 0;
+      imgEl.onerror = () => {
+        idx += 1;
+        if (idx < extensions.length) {
+          imgEl.src = `imagenes/(DIA ${day})${extensions[idx]}`;
+          return;
+        }
+        if (onFailAll) onFailAll();
+      };
+      imgEl.src = `imagenes/(DIA ${day})${extensions[0]}`;
+    }
+
+    modalImg.addEventListener("load", () => {
+      modalImg.style.display = "block";
+      imgError.style.display = "none";
+    });
+
+    function render(popDay = null) {
+      grid.innerHTML = "";
+      for (let day = 1; day <= 31; day++) {
+        const date = new Date(2025, 11, day);
+        const weekday = diasSemana[date.getDay()];
+        const isOpened = opened.has(day);
+        const iconSrc = tapaIcons[(day - 1) % tapaIcons.length];
+        const pos = placements[(day - 1) % placements.length];
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "door" + (isOpened ? " opened" : "") + (popDay === day ? " pop" : "");
+        btn.innerHTML = `
+          <div class="door-top">
+            <span class="door-day">${day}</span>
+            <span class="door-meta">${isOpened ? "VISTO ✓" : weekday}</span>
+          </div>
+          <div class="door-icon-wrap">
+            <img
+              class="door-icon-img"
+              src="${iconSrc}"
+              alt="Ícono día ${day}"
+              style="--dx:${pos.dx};--dy:${pos.dy};--rot:${pos.rot};"
+            />
+          </div>
+        `;
+
+        btn.addEventListener("click", () => {
+          opened.add(day);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...opened]));
+          modalTitle.textContent = `${weekday} ${day} de Diciembre 2025`;
+          imgError.style.display = "none";
+          modalImg.style.display = "block";
+          loadWithFallback(modalImg, day, () => {
+            modalImg.style.display = "none";
+            imgError.style.display = "block";
+            imgError.textContent = `No se encontró la imagen para (DIA ${day}) en la carpeta imagenes/ (.jpg, .jpeg, .png o .webp).`;
+          });
+          modal.showModal();
+          render(day);
+        });
+
+        grid.appendChild(btn);
+      }
+    }
+
+    document.getElementById("closeBtn").addEventListener("click", () => modal.close());
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      opened.clear();
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    });
+
+    // Nieve en canvas
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 55 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.5 + Math.random() * 2.5,
+        speed: 0.5 + Math.random() * 1.1,
+        drift: (Math.random() - 0.5) * 0.6
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener("resize", resizeSnow);
+    resizeSnow();
+    drawSnow();
+    render();
+  </script>
+</body>
+</html>

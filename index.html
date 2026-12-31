@@ -346,17 +346,27 @@
     const imgError = document.getElementById("imgError");
 
     function loadWithFallback(imgEl, day, onFailAll) {
-      let idx = 0;
-      imgEl.onerror = () => {
-        idx += 1;
-        if (idx < extensions.length) {
-          imgEl.src = `/(DIA ${day})${extensions[idx]}`;
-          return;
-        }
-        if (onFailAll) onFailAll();
-      };
-      imgEl.src = `/(DIA ${day})${extensions[0]}`;
+  const candidates = [
+    `IMAGENES/(DIA ${day}).jpeg`,
+    `IMAGENES/(DIA ${day}).jpg`,
+    `IMAGENES/(DIA ${day}).png`,
+    `IMAGENES/DIA ${day}.jpeg`,
+    `IMAGENES/DIA ${day}.jpg`
+  ];
+  let idx = 0;
+
+  const tryNext = () => {
+    if (idx >= candidates.length) {
+      if (typeof onFailAll === "function") onFailAll();
+      return;
     }
+    imgEl.src = encodeURI(candidates[idx]);
+    idx += 1;
+  };
+
+  imgEl.onerror = tryNext;
+  tryNext();
+}
 
     modalImg.addEventListener("load", () => {
       modalImg.style.display = "block";
